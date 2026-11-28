@@ -75,6 +75,10 @@ Segni: potenza di rete negativa = immissione; potenza e corrente della batteria 
 - **Previsione (sola lettura).** L'integrazione impara il consumo medio per ora (stesso giorno della settimana se possibile, altrimenti feriale/weekend, partendo dalle statistiche degli ultimi 14 giorni) e simula la carica della batteria per le prossime 24 h, mai sotto la riserva backup. Il sensore di mezzanotte riporta nei suoi attributi la curva oraria e la verifica giornaliera (carica prevista e reale alle 23:00). È una stima: i carichi improvvisi (forno, ricarica auto) non sono prevedibili e la precisione cresce con i giorni di storico.
 - **Il controllo della batteria non è disponibile in locale.** Per il programma di carica e il limite di esportazione usa l'integrazione cloud.
 
+## Esempio di scheda per la plancia
+
+[`examples/scheda_previsione_batteria.yaml`](examples/scheda_previsione_batteria.yaml) è una scheda pronta per la previsione della batteria: curva di carica a 24 h con la linea della riserva backup, ora prevista di riserva/piena, carica a mezzanotte e consumo/FV previsti del giorno. Richiede [button-card](https://github.com/custom-cards/button-card) e i sensori di previsione; gli id delle entità assumono i nomi italiani, quindi se i tuoi sono diversi modificali nel blocco `E` del codice. Aggiungila dall'editor della plancia con *Aggiungi scheda → Manuale* incollando il YAML.
+
 ## Risoluzione problemi
 
 - *Impossibile leggere dall'inverter*: controlla IP, cavo LAN collegato e che nessun altro client Modbus sia connesso.

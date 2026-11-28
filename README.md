@@ -75,6 +75,10 @@ Sign convention: grid power negative = export; battery power and current negativ
 - **Forecast (read-only).** The integration learns your average consumption per hour (same weekday when possible, otherwise weekday/weekend, bootstrapped from the last 14 days of statistics) and simulates the battery charge for the next 24 h, never below the backup reserve. The midnight sensor carries the hourly curve and the daily check (predicted vs. real charge at 23:00) in its attributes. It is an estimate: sudden loads (oven, car charging) are not predictable, and accuracy grows with the days of history.
 - **Battery control is not available locally.** Use the cloud integration for the charge programme and the export limit.
 
+## Dashboard card example
+
+[`examples/scheda_previsione_batteria.yaml`](examples/scheda_previsione_batteria.yaml) is a ready-made card for the battery forecast: the 24 h charge curve with the backup reserve line, the forecast time of reserve/full, charge at midnight and forecast consumption/PV of the day. It needs [button-card](https://github.com/custom-cards/button-card) and the forecast sensors; the entity ids assume the Italian names, so adjust them in the `E` block of the code if yours differ. Add it from the dashboard editor with *Add card → Manual* and paste the YAML.
+
 ## Troubleshooting
 
 - *Cannot read from the inverter*: check the IP, that the LAN cable is connected, and that no other Modbus client is attached.

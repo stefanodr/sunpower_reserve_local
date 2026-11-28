@@ -1,0 +1,101 @@
+# SunPower Reserve Local - battery forecast card (read-only, needs custom:button-card)
+# Scheda previsione batteria (sola lettura, richiede custom:button-card)
+#
+# Entity ids assume the Italian names; if yours differ, change the PREFIX/IDs in the code below.
+# Gli id assumono i nomi italiani; se i tuoi sono diversi, cambia PREFIX/ID nel codice.
+type: custom:button-card
+entity: sensor.sunpower_reserve_carica_prevista_a_mezzanotte
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: none
+custom_fields:
+  f: |
+    [[[
+      const RESERVE = 10;
+      const E = {
+        mid: 'sensor.sunpower_reserve_carica_prevista_a_mezzanotte',
+        res: 'sensor.sunpower_reserve_previsione_batteria_alla_riserva',
+        full: 'sensor.sunpower_reserve_previsione_batteria_piena',
+        house: 'sensor.sunpower_reserve_consumo_casa_previsto_oggi',
+        pv: 'sensor.sunpower_reserve_produzione_fv_prevista_oggi'
+      };
+      const val = (id) => {
+        const s = states[id];
+        return s && s.state !== 'unknown' && s.state !== 'unavailable' ? s.state : null;
+      };
+      const hhmm = (d) => d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+      const when = (id) => {
+        const v = val(id);
+        if (!v) return '—';
+        const d = new Date(v);
+        const tomorrow = d.toDateString() !== new Date().toDateString();
+        return hhmm(d) + (tomorrow ? ' (domani)' : '');
+      };
+      const num = (id, dec, unit) => { const v = val(id); return v === null ? '—' : Number(v).toFixed(dec) + ' ' + unit; };
+      const pts = ((states[E.mid] || {}).attributes || {}).hourly || [];
+      const W = 320, H = 130, L = 28, R = 8, T = 8, B = 18;
+      let chart = '';
+      if (pts.length > 1) {
+        const t0 = new Date(pts[0].time).getTime();
+        const t1 = new Date(pts[pts.length - 1].time).getTime();
+        const x = (t) => L + (t - t0) / (t1 - t0) * (W - L - R);
+        const y = (c) => T + (1 - c / 100) * (H - T - B);
+        const xy = pts.map(p => x(new Date(p.time).getTime()).toFixed(1) + ',' + y(p.charge).toFixed(1));
+        const area = 'M' + xy[0] + ' L' + xy.join(' L') + ' L' + x(t1).toFixed(1) + ',' + y(0) + ' L' + x(t0).toFixed(1) + ',' + y(0) + ' Z';
+        let grid = '';
+        [0, 50, 100].forEach(v => {
+          grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(255,255,255,0.12)"/>' +
+                  '<text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end" font-size="9" fill="#9fb3c8">' + v + '</text>';
+        });
+        grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(RESERVE) + '" y2="' + y(RESERVE) + '" stroke="#ff8a65" stroke-dasharray="4 3"/>';
+        let ticks = '';
+        pts.forEach(p => {
+          const d = new Date(p.time);
+          if (d.getMinutes() === 0 && d.getHours() % 6 === 0) {
+            ticks += '<text x="' + x(d.getTime()).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="9" fill="#9fb3c8">' + String(d.getHours()).padStart(2, '0') + '</text>';
+            if (d.getHours() === 0) {
+              ticks += '<line x1="' + x(d.getTime()).toFixed(1) + '" x2="' + x(d.getTime()).toFixed(1) + '" y1="' + T + '" y2="' + y(0) + '" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 3"/>';
+            }
+          }
+        });
+        chart = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">' + grid + ticks +
+          '<path d="' + area + '" fill="rgba(102,187,106,0.22)"/>' +
+          '<polyline points="' + xy.join(' ') + '" fill="none" stroke="#66bb6a" stroke-width="2" stroke-linejoin="round"/>' +
+          '<circle cx="' + xy[0].split(',')[0] + '" cy="' + xy[0].split(',')[1] + '" r="3.5" fill="#fff"/></svg>';
+      } else {
+        chart = '<div style="padding:20px;text-align:center;color:#9fb3c8">Previsione non disponibile</div>';
+      }
+      const tile = (label, value, color) =>
+        '<div style="flex:1;min-width:0;text-align:center"><div style="font-size:11px;color:#9fb3c8">' + label +
+        '</div><div style="font-size:15px;font-weight:600;color:' + (color || '#f1f7fc') + '">' + value + '</div></div>';
+      const a = (states[E.mid] || {}).attributes || {};
+      const note = a.solar_forecast === false ? '<div style="font-size:10px;color:#ffb74d;text-align:center;margin-top:6px">Senza previsione solare: produzione considerata nulla</div>' : '';
+      return '<div style="padding:10px 12px;width:100%;box-sizing:border-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">' +
+        '<span style="font-size:14px;font-weight:600;color:#f1f7fc">Previsione batteria · 24 h</span>' +
+        '<span style="font-size:11px;color:#9fb3c8">% di carica</span></div>' + chart +
+        '<div style="display:flex;gap:6px;margin-top:8px">' +
+        tile('A mezzanotte', num(E.mid, 0, '%')) +
+        tile('Alla riserva', when(E.res), '#ffab91') +
+        tile('Piena', when(E.full), '#a5d6a7') + '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px">' +
+        tile('Consumo oggi', num(E.house, 1, 'kWh')) +
+        tile('FV oggi', num(E.pv, 1, 'kWh')) + '</div>' + note + '</div>';
+    ]]]
+styles:
+  grid:
+    - grid-template-areas: '"f"'
+    - grid-template-columns: 100%
+  card:
+    - padding: 0px
+    - border-radius: 18px
+    - background: rgba(8,18,34,0.72)
+    - border: 1px solid rgba(255,255,255,0.18)
+    - box-shadow: 0 3px 10px rgba(0,0,0,0.25)
+    - overflow: hidden
+  custom_fields:
+    f:
+      - width: 100%
+      - justify-self: stretch
