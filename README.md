@@ -77,7 +77,7 @@ Sign convention: grid power negative = export; battery power and current negativ
 
 ## Dashboard card example
 
-[`examples/scheda_previsione_batteria.yaml`](examples/scheda_previsione_batteria.yaml) is a ready-made card for the battery forecast: the 24 h charge curve with the backup reserve line, the forecast time of reserve/full, charge at midnight and forecast consumption/PV of the day. It needs [button-card](https://github.com/custom-cards/button-card) and the forecast sensors; the entity ids assume the Italian names, so adjust them in the `E` block of the code if yours differ. Add it from the dashboard editor with *Add card → Manual* and paste the YAML.
+[`examples/scheda_previsione_batteria.yaml`](examples/scheda_previsione_batteria.yaml) is a ready-made card for the battery forecast: the 24 h charge curve with the backup reserve line, the forecast time of reserve/full, charge at midnight and forecast consumption/PV of the day. It needs [button-card](https://github.com/custom-cards/button-card) and the forecast sensors; the entity ids assume the Italian names, so adjust them in the `E` block of the code if yours differ. [`examples/report_giornata_batteria.yaml`](examples/report_giornata_batteria.yaml) is a descriptive daily report in three blocks (outlook of the day, tonight, recap with the forecast check); it needs no extra sensors. Add it from the dashboard editor with *Add card → Manual* and paste the YAML.
 
 ## Troubleshooting
 

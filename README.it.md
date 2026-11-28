@@ -77,7 +77,7 @@ Segni: potenza di rete negativa = immissione; potenza e corrente della batteria 
 
 ## Esempio di scheda per la plancia
 
-[`examples/scheda_previsione_batteria.yaml`](examples/scheda_previsione_batteria.yaml) è una scheda pronta per la previsione della batteria: curva di carica a 24 h con la linea della riserva backup, ora prevista di riserva/piena, carica a mezzanotte e consumo/FV previsti del giorno. Richiede [button-card](https://github.com/custom-cards/button-card) e i sensori di previsione; gli id delle entità assumono i nomi italiani, quindi se i tuoi sono diversi modificali nel blocco `E` del codice. Aggiungila dall'editor della plancia con *Aggiungi scheda → Manuale* incollando il YAML.
+[`examples/scheda_previsione_batteria.yaml`](examples/scheda_previsione_batteria.yaml) è una scheda pronta per la previsione della batteria: curva di carica a 24 h con la linea della riserva backup, ora prevista di riserva/piena, carica a mezzanotte e consumo/FV previsti del giorno. Richiede [button-card](https://github.com/custom-cards/button-card) e i sensori di previsione; gli id delle entità assumono i nomi italiani, quindi se i tuoi sono diversi modificali nel blocco `E` del codice. [`examples/report_giornata_batteria.yaml`](examples/report_giornata_batteria.yaml) è un report descrittivo della giornata in tre blocchi (come andrà oggi, stanotte, riepilogo con la verifica della previsione); non richiede sensori aggiuntivi. Aggiungila dall'editor della plancia con *Aggiungi scheda → Manuale* incollando il YAML.
 
 ## Risoluzione problemi
 

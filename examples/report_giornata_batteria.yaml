@@ -1,0 +1,103 @@
+# SunPower Reserve Local - descriptive daily report (read-only, needs custom:button-card)
+# Report descrittivo della giornata (sola lettura, richiede custom:button-card)
+# No extra sensors: it only reads the forecast sensors of v0.5.0 and the existing daily counters.
+# Nessun sensore aggiuntivo: legge solo i sensori di previsione della v0.5.0 e i contatori giornalieri esistenti.
+type: custom:button-card
+entity: sensor.sunpower_reserve_carica_prevista_a_mezzanotte
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: none
+custom_fields:
+  r: |
+    [[[
+      const P = 'sensor.sunpower_reserve_';
+      const val = (id) => {
+        const s = states[P + id];
+        return s && s.state !== 'unknown' && s.state !== 'unavailable' ? s.state : null;
+      };
+      const n = (id, d) => { const v = val(id); return v === null ? null : Number(v); };
+      const f1 = (v) => v === null ? '—' : v.toFixed(1).replace('.', ',');
+      const hhmm = (iso) => {
+        const d = new Date(iso);
+        const other = d.toDateString() !== new Date().toDateString();
+        return d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}) + (other ? ' di domani' : '');
+      };
+      const mid = states[P + 'carica_prevista_a_mezzanotte'];
+      const a = (mid && mid.attributes) || {};
+      const pts = a.hourly || [];
+      const soc = n('carica_batteria');
+      const usable = n('energia_utilizzabile_in_batteria');
+      const hour = new Date().getHours();
+      const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
+      const maxToday = pts.filter(p => new Date(p.time) <= midnight).reduce((m, p) => Math.max(m, p.charge), 0);
+
+      // 1) day outlook
+      const pvF = n('produzione_fv_prevista_oggi'), houseF = n('consumo_casa_previsto_oggi');
+      const full = val('previsione_batteria_piena');
+      const peakW = states['sensor.solcast_pv_forecast_peak_forecast_today'];
+      const peakT = states['sensor.solcast_pv_forecast_peak_time_today'];
+      const sun = pvF === null || a.solar_forecast === false
+        ? 'Previsione solare non impostata: scegli i sensori Solcast nelle opzioni.'
+        : 'Produzione prevista <b>' + f1(pvF) + ' kWh</b>' +
+          (peakW && peakT && peakW.state !== 'unknown' ? ', picco di circa ' + f1(Number(peakW.state) / 1000) + ' kW verso le ' +
+            new Date(peakT.state).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}) : '') + '.';
+      const batt = full ? 'La batteria dovrebbe essere piena alle <b>' + hhmm(full) + '</b>.'
+        : 'La batteria dovrebbe arrivare al massimo a circa <b>' + Math.round(maxToday) + ' %</b>, senza arrivare al 100 %.';
+      const b1 = sun + '<br>Consumo previsto <b>' + f1(houseF) + ' kWh</b>.<br>' + batt;
+
+      // 2) tonight
+      const res = val('previsione_batteria_alla_riserva');
+      let night;
+      if (soc === null) night = 'Dati batteria non disponibili.';
+      else if (soc <= 11) night = 'La batteria è già alla riserva: la casa usa la rete.';
+      else if (!res) night = 'Carica <b>' + Math.round(soc) + ' %</b> (' + f1(usable) + ' kWh utilizzabili). <b>Regge fino a domattina</b> senza prendere dalla rete.';
+      else {
+        const d = new Date(res);
+        const margin = (d - new Date()) / 3600000;
+        night = 'Carica <b>' + Math.round(soc) + ' %</b> (' + f1(usable) + ' kWh utilizzabili). Arriva alla riserva <b>' + hhmm(res) +
+          '</b>, tra circa ' + f1(margin) + ' h; da lì la casa prende dalla rete.';
+      }
+
+      // 3) day recap
+      const pv = n('energia_fotovoltaica_giornaliera'), house = n('energia_consumata_giornaliera');
+      const imp = n('energia_prelevata_dalla_rete_giornaliera'), exp = n('energia_esportata_in_rete_giornaliera');
+      const sc = n('autoconsumo_oggi'), ss = n('autosufficienza_oggi');
+      const today = new Date().toISOString().slice(0, 10);
+      const dt = new Date(); const key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      const chk = (a.check_23h || {})[key];
+      let verify = '';
+      if (chk && chk.predicted_23 !== null) {
+        verify = chk.actual_23 === null || chk.actual_23 === undefined
+          ? '<br>Verifica previsione: alle 23:00 era prevista una carica del <b>' + Math.round(chk.predicted_23) + ' %</b> (il confronto con il reale arriva alle 23).'
+          : '<br>Verifica previsione alle 23:00: prevista <b>' + Math.round(chk.predicted_23) + ' %</b>, reale <b>' + Math.round(chk.actual_23) + ' %</b> (errore ' + Math.abs(Math.round(chk.predicted_23 - chk.actual_23)) + ' punti).';
+      }
+      const recap = 'Produzione <b>' + f1(pv) + ' kWh</b>, consumo <b>' + f1(house) + ' kWh</b>.<br>' +
+        'Prelevati dalla rete ' + f1(imp) + ' kWh, immessi ' + f1(exp) + ' kWh.<br>' +
+        'Autoconsumo ' + (sc === null ? '—' : sc + ' %') + ', autosufficienza ' + (ss === null ? '—' : ss + ' %') + '.' + verify;
+
+      const active = hour >= 5 && hour < 15 ? 0 : hour >= 15 && hour < 23 ? 1 : 2;
+      const sec = (i, icon, title, body) =>
+        '<div style="padding:10px 12px;border-radius:12px;margin-top:8px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
+        ');opacity:' + (i === active ? 1 : 0.7) + '"><div style="font-size:13px;font-weight:600;color:#f1f7fc;margin-bottom:4px">' +
+        icon + ' ' + title + '</div><div style="font-size:13px;line-height:1.45;color:#d5e2ef">' + body + '</div></div>';
+      return '<div style="padding:12px;width:100%;box-sizing:border-box;text-align:left">' +
+        '<div style="font-size:15px;font-weight:700;color:#f1f7fc">Report della giornata</div>' +
+        sec(0, '☀️', 'Come andrà oggi', b1) + sec(1, '🌙', 'Stanotte', night) + sec(2, '📊', 'Riepilogo di oggi', recap) + '</div>';
+    ]]]
+styles:
+  grid:
+    - grid-template-areas: '"r"'
+    - grid-template-columns: 100%
+  card:
+    - padding: 0px
+    - border-radius: 18px
+    - background: rgba(8,18,34,0.72)
+    - border: 1px solid rgba(255,255,255,0.18)
+    - box-shadow: 0 3px 10px rgba(0,0,0,0.25)
+    - overflow: hidden
+  custom_fields:
+    r:
+      - width: 100%
+      - justify-self: stretch
