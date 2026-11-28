@@ -13,7 +13,7 @@ tap_action:
   action: none
 section_mode: true
 grid_options:
-  columns: 8   # 1-12: 12 = full row, 6 = half, 8 = about two thirds / 12 = riga intera, 6 = metà, 8 = circa due terzi
+  columns: 6   # 1-12: 12 = full row, 6 = half / 12 = riga intera, 6 = metà
 custom_fields:
   r: |
     [[[
@@ -44,25 +44,24 @@ custom_fields:
       const peakW = states['sensor.solcast_pv_forecast_peak_forecast_today'];
       const peakT = states['sensor.solcast_pv_forecast_peak_time_today'];
       const sun = pvF === null || a.solar_forecast === false
-        ? 'Previsione solare non impostata: scegli i sensori Solcast nelle opzioni.'
-        : 'Produzione prevista <b>' + f1(pvF) + ' kWh</b>' +
-          (peakW && peakT && peakW.state !== 'unknown' ? ', picco di circa ' + f1(Number(peakW.state) / 1000) + ' kW verso le ' +
-            new Date(peakT.state).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}) : '') + '.';
-      const batt = full ? 'La batteria dovrebbe essere piena alle <b>' + hhmm(full) + '</b>.'
-        : 'La batteria dovrebbe arrivare al massimo a circa <b>' + Math.round(maxToday) + ' %</b>, senza arrivare al 100 %.';
-      const b1 = sun + '<br>Consumo previsto <b>' + f1(houseF) + ' kWh</b>.<br>' + batt;
+        ? 'Solare: imposta i sensori Solcast'
+        : 'FV <b>' + f1(pvF) + ' kWh</b>' +
+          (peakW && peakT && peakW.state !== 'unknown' ? ', picco ' + f1(Number(peakW.state) / 1000) + ' kW alle ' +
+            new Date(peakT.state).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}) : '');
+      const batt = full ? 'Batteria piena alle <b>' + hhmm(full) + '</b>'
+        : 'Batteria fino a circa <b>' + Math.round(maxToday) + ' %</b>';
+      const b1 = sun + '<br>Consumo <b>' + f1(houseF) + ' kWh</b><br>' + batt;
 
       // 2) tonight
       const res = val('previsione_batteria_alla_riserva');
       let night;
-      if (soc === null) night = 'Dati batteria non disponibili.';
-      else if (soc <= 11) night = 'La batteria è già alla riserva: la casa usa la rete.';
-      else if (!res) night = 'Carica <b>' + Math.round(soc) + ' %</b> (' + f1(usable) + ' kWh utilizzabili). <b>Regge fino a domattina</b> senza prendere dalla rete.';
+      const head = soc === null ? '' : 'Carica <b>' + Math.round(soc) + ' %</b> · ' + f1(usable) + ' kWh utilizzabili<br>';
+      if (soc === null) night = 'Dati batteria non disponibili';
+      else if (soc <= 11) night = 'Batteria già alla riserva: si usa la rete';
+      else if (!res) night = head + '<b>Regge fino a domattina</b>';
       else {
-        const d = new Date(res);
-        const margin = (d - new Date()) / 3600000;
-        night = 'Carica <b>' + Math.round(soc) + ' %</b> (' + f1(usable) + ' kWh utilizzabili). Arriva alla riserva <b>' + hhmm(res) +
-          '</b>, tra circa ' + f1(margin) + ' h; da lì la casa prende dalla rete.';
+        const margin = (new Date(res) - new Date()) / 3600000;
+        night = head + 'Riserva alle <b>' + hhmm(res) + '</b>, tra ' + f1(margin) + ' h';
       }
 
       // 3) day recap
@@ -73,20 +72,20 @@ custom_fields:
       const dt = new Date(); const key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
       const chk = (a.check_23h || {})[key];
       let verify = '';
-      if (chk && chk.predicted_23 !== null) {
+      if (chk && chk.predicted_23 !== null && chk.predicted_23 !== undefined) {
         verify = chk.actual_23 === null || chk.actual_23 === undefined
-          ? '<br>Verifica previsione: alle 23:00 era prevista una carica del <b>' + Math.round(chk.predicted_23) + ' %</b> (il confronto con il reale arriva alle 23).'
-          : '<br>Verifica previsione alle 23:00: prevista <b>' + Math.round(chk.predicted_23) + ' %</b>, reale <b>' + Math.round(chk.actual_23) + ' %</b> (errore ' + Math.abs(Math.round(chk.predicted_23 - chk.actual_23)) + ' punti).';
+          ? '<br>Alle 23 prevista carica <b>' + Math.round(chk.predicted_23) + ' %</b>'
+          : '<br>Alle 23: prevista <b>' + Math.round(chk.predicted_23) + ' %</b>, reale <b>' + Math.round(chk.actual_23) + ' %</b>';
       }
-      const recap = 'Produzione <b>' + f1(pv) + ' kWh</b>, consumo <b>' + f1(house) + ' kWh</b>.<br>' +
-        'Prelevati dalla rete ' + f1(imp) + ' kWh, immessi ' + f1(exp) + ' kWh.<br>' +
-        'Autoconsumo ' + (sc === null ? '—' : sc + ' %') + ', autosufficienza ' + (ss === null ? '—' : ss + ' %') + '.' + verify;
+      const recap = 'FV <b>' + f1(pv) + '</b> · Consumo <b>' + f1(house) + '</b> kWh<br>' +
+        'Rete: ' + f1(imp) + ' presi · ' + f1(exp) + ' immessi<br>' +
+        'Autoconsumo ' + (sc === null ? '—' : sc + ' %') + ' · Autosuff. ' + (ss === null ? '—' : ss + ' %') + verify;
 
       const active = hour >= 5 && hour < 15 ? 0 : hour >= 15 && hour < 23 ? 1 : 2;
       const sec = (i, icon, title, body) =>
-        '<div style="flex:1 1 200px;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
+        '<div style="flex:1 1 170px;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
         ');opacity:' + (i === active ? 1 : 0.7) + '"><div style="font-size:13px;font-weight:600;color:#f1f7fc;margin-bottom:2px">' +
-        icon + ' ' + title + '</div><div style="font-size:13px;line-height:1.35;color:#d5e2ef;white-space:normal">' + body + '</div></div>';
+        icon + ' ' + title + '</div><div style="font-size:12px;line-height:1.3;color:#d5e2ef;white-space:normal">' + body + '</div></div>';
       return '<div style="padding:8px 10px;width:100%;box-sizing:border-box;text-align:left;white-space:normal;overflow:hidden">' +
         '<div style="font-size:15px;font-weight:700;color:#f1f7fc">Report della giornata</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;width:100%">' +
