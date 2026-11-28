@@ -79,12 +79,13 @@ custom_fields:
 
       const active = hour >= 5 && hour < 15 ? 0 : hour >= 15 && hour < 23 ? 1 : 2;
       const sec = (i, icon, title, body) =>
-        '<div style="padding:10px 12px;border-radius:12px;margin-top:8px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
+        '<div style="flex:1 1 260px;min-width:0;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
         ');opacity:' + (i === active ? 1 : 0.7) + '"><div style="font-size:13px;font-weight:600;color:#f1f7fc;margin-bottom:4px">' +
         icon + ' ' + title + '</div><div style="font-size:13px;line-height:1.45;color:#d5e2ef">' + body + '</div></div>';
       return '<div style="padding:12px;width:100%;box-sizing:border-box;text-align:left">' +
         '<div style="font-size:15px;font-weight:700;color:#f1f7fc">Report della giornata</div>' +
-        sec(0, '☀️', 'Come andrà oggi', b1) + sec(1, '🌙', 'Stanotte', night) + sec(2, '📊', 'Riepilogo di oggi', recap) + '</div>';
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
+        sec(0, '☀️', 'Come andrà oggi', b1) + sec(1, '🌙', 'Stanotte', night) + sec(2, '📊', 'Riepilogo di oggi', recap) + '</div></div>';
     ]]]
 styles:
   grid:
