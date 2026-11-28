@@ -13,7 +13,7 @@ tap_action:
   action: none
 section_mode: true
 grid_options:
-  columns: full
+  columns: 8   # 1-12: 12 = full row, 6 = half, 8 = about two thirds / 12 = riga intera, 6 = metà, 8 = circa due terzi
 custom_fields:
   r: |
     [[[
@@ -84,7 +84,7 @@ custom_fields:
 
       const active = hour >= 5 && hour < 15 ? 0 : hour >= 15 && hour < 23 ? 1 : 2;
       const sec = (i, icon, title, body) =>
-        '<div style="flex:1 1 230px;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
+        '<div style="flex:1 1 200px;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
         ');opacity:' + (i === active ? 1 : 0.7) + '"><div style="font-size:13px;font-weight:600;color:#f1f7fc;margin-bottom:2px">' +
         icon + ' ' + title + '</div><div style="font-size:13px;line-height:1.35;color:#d5e2ef;white-space:normal">' + body + '</div></div>';
       return '<div style="padding:8px 10px;width:100%;box-sizing:border-box;text-align:left;white-space:normal;overflow:hidden">' +
