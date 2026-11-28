@@ -84,12 +84,12 @@ custom_fields:
 
       const active = hour >= 5 && hour < 15 ? 0 : hour >= 15 && hour < 23 ? 1 : 2;
       const sec = (i, icon, title, body) =>
-        '<div style="min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
+        '<div style="flex:1 1 280px;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,' + (i === active ? '0.09' : '0.03') +
         ');opacity:' + (i === active ? 1 : 0.7) + '"><div style="font-size:13px;font-weight:600;color:#f1f7fc;margin-bottom:4px">' +
         icon + ' ' + title + '</div><div style="font-size:14px;line-height:1.5;color:#d5e2ef;white-space:normal">' + body + '</div></div>';
       return '<div style="padding:12px;width:100%;box-sizing:border-box;text-align:left;white-space:normal;overflow:hidden">' +
         '<div style="font-size:15px;font-weight:700;color:#f1f7fc">Report della giornata</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px;width:100%">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;width:100%">' +
         sec(0, '☀️', 'Come andrà oggi', b1) + sec(1, '🌙', 'Stanotte', night) + sec(2, '📊', 'Riepilogo di oggi', recap) + '</div></div>';
     ]]]
 styles:
@@ -115,6 +115,7 @@ styles:
       - justify-self: stretch
 card_mod:
   style: |
-    ha-card { overflow: hidden !important; max-width: 100% !important; }
-    #container, .button-container { display: block !important; width: 100% !important; max-width: 100% !important; }
+    :host { display: block !important; width: 100% !important; min-width: 0 !important; grid-column: 1 / -1 !important; }
+    ha-card { overflow: hidden !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+    #container, .button-container { display: block !important; width: 100% !important; min-width: 100% !important; max-width: 100% !important; }
     [id^="cf_"], .ellipsis { white-space: normal !important; text-overflow: clip !important; overflow: hidden !important; max-width: 100% !important; width: 100% !important; text-align: left !important; }
