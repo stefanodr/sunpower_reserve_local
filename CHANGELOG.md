@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 – 2026-11-28
+
+### English
+- New: read-only battery forecast for the next 24 hours. The integration learns your typical house consumption per hour and weekday (it bootstraps from the last 14 days of statistics) and simulates the charge hour by hour, keeping the backup reserve.
+- New sensors: forecast charge at midnight (with the hourly curve in its attributes), time the battery is forecast to reach the reserve, time it is forecast to be full, forecast house consumption today, forecast PV production today.
+- New optional settings: pick the Solcast "forecast today" and "forecast tomorrow" sensors to use the solar forecast. Without them the forecast assumes no production (useful for the night).
+- The forecast is checked every day: predicted vs. real charge at 23:00 is kept in the attributes of the midnight sensor (last 7 days).
+- Strictly read-only: the forecast only uses values already read; nothing is ever written to the inverter or sent to the cloud.
+
+### Italiano
+- Novità: previsione in sola lettura della batteria per le prossime 24 ore. L'integrazione impara il consumo tipico della casa per ora e giorno della settimana (parte dalle statistiche degli ultimi 14 giorni) e simula la carica ora per ora, rispettando la riserva backup.
+- Nuovi sensori: carica prevista a mezzanotte (con la curva oraria negli attributi), ora in cui la batteria dovrebbe arrivare alla riserva, ora in cui dovrebbe essere piena, consumo casa previsto oggi, produzione FV prevista oggi.
+- Nuove impostazioni facoltative: scegli i sensori Solcast "previsione oggi" e "previsione domani" per usare la previsione solare. Senza, la previsione assume produzione nulla (utile per la notte).
+- La previsione viene verificata ogni giorno: carica prevista e reale alle 23:00 restano negli attributi del sensore di mezzanotte (ultimi 7 giorni).
+- Rigorosamente in sola lettura: la previsione usa solo valori già letti; non scrive mai sull'inverter né invia nulla al cloud.
+
 ## 0.4.1 – 2026-11-28
 
 ### English

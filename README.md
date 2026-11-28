@@ -48,6 +48,7 @@ the inverter's IP (`<inverter-ip>`, port 502, unit 85).
 | House energy offset (kWh) | 0 | Added to the estimated house energy total |
 | Battery usable capacity (kWh) | 9.576 | Used for stored energy and battery time estimates |
 | Backup reserve (% of charge) | 10 | Part of the charge kept for the backup line in a blackout: it cannot be discharged, so it is excluded from the usable energy and from the time to empty |
+| Solar forecast sensors (optional) | – | Solcast "forecast today" and "forecast tomorrow" sensors; without them the forecast assumes no production |
 
 Offsets never affect the daily/weekly/monthly/yearly counters.
 
@@ -71,6 +72,7 @@ Sign convention: grid power negative = export; battery power and current negativ
 - **PV and house energy are estimates.** The inverter has no readable register for them, so they are integrated from power at every poll. Grid and battery energy totals come straight from the inverter and match the cloud values.
 - **Periods start counting at the first run.** Totals and period starts are stored and survive restarts, but "today", "this week", "this month" and "this year" are partial right after installation.
 - **Some sensors are empty on purpose.** *Battery time to empty* is based on the usable energy (the backup reserve is excluded) and the current discharge power, so it changes quickly with the load. It only has a value while the battery discharges (above 20 W), and *time to full* only while it charges. Otherwise they are unknown.
+- **Forecast (read-only).** The integration learns your average consumption per hour (same weekday when possible, otherwise weekday/weekend, bootstrapped from the last 14 days of statistics) and simulates the battery charge for the next 24 h, never below the backup reserve. The midnight sensor carries the hourly curve and the daily check (predicted vs. real charge at 23:00) in its attributes. It is an estimate: sudden loads (oven, car charging) are not predictable, and accuracy grows with the days of history.
 - **Battery control is not available locally.** Use the cloud integration for the charge programme and the export limit.
 
 ## Troubleshooting

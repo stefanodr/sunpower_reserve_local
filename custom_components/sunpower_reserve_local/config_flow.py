@@ -9,11 +9,14 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .const import (
     CONF_HOUSE_OFFSET,
     CONF_PV_OFFSET,
     CONF_SCAN_INTERVAL,
+    CONF_SOLAR_TODAY,
+    CONF_SOLAR_TOMORROW,
     CONF_UNIT,
     DEFAULT_PORT,
     CONF_BACKUP_RESERVE,
@@ -101,6 +104,14 @@ class SunPowerReserveOptionsFlow(OptionsFlow):
                     CONF_BACKUP_RESERVE,
                     default=opts.get(CONF_BACKUP_RESERVE, DEFAULT_BACKUP_RESERVE),
                 ): vol.All(vol.Coerce(float), vol.Range(min=0, max=50)),
+                vol.Optional(
+                    CONF_SOLAR_TODAY,
+                    description={"suggested_value": opts.get(CONF_SOLAR_TODAY)},
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
+                vol.Optional(
+                    CONF_SOLAR_TOMORROW,
+                    description={"suggested_value": opts.get(CONF_SOLAR_TOMORROW)},
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

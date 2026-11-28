@@ -16,3 +16,6 @@ CONF_USABLE_CAPACITY = "battery_usable_capacity"
 DEFAULT_USABLE_CAPACITY = 9.576
 CONF_BACKUP_RESERVE = "battery_backup_reserve"
 DEFAULT_BACKUP_RESERVE = 10  # % kept by the battery for the backup line
+
+CONF_SOLAR_TODAY = "solar_forecast_today"
+CONF_SOLAR_TOMORROW = "solar_forecast_tomorrow"

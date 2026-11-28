@@ -105,6 +105,12 @@ DERIVED = {
     "house_load": ("W", "power", M, True, 0),
     "battery_stored_energy": ("kWh", "energy_storage", M, True, 2),  # energy.py
     "battery_usable_energy": ("kWh", "energy_storage", M, True, 2),  # energy.py
+    # read-only forecast (forecast.py, filled by the coordinator)
+    "forecast_soc_midnight": ("%", "battery", None, True, 0),
+    "forecast_reserve_time": (None, "timestamp", None, True, None),
+    "forecast_full_time": (None, "timestamp", None, True, None),
+    "forecast_house_energy_today": ("kWh", "energy", None, True, 1),
+    "forecast_pv_energy_today": ("kWh", "energy", None, True, 1),
     "battery_charge_power": ("W", "power", M, True, 0),
     "battery_discharge_power": ("W", "power", M, True, 0),
     "grid_import_power": ("W", "power", M, True, 0),

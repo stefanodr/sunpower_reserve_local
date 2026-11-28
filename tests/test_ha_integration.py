@@ -105,6 +105,11 @@ async def test_setup_and_values(hass, inverter):
         assert reg_entry.disabled_by is None, key
     assert float(_state(hass, entry, "battery_stored_energy")[0].state) == 6.7
     assert float(_state(hass, entry, "battery_usable_energy")[0].state) == 5.75
+    # read-only forecast: SOC 70 % with no history -> a value between reserve and 100
+    fc = _state(hass, entry, "forecast_soc_midnight")[0]
+    assert 10 <= float(fc.state) <= 100
+    assert fc.attributes["solar_forecast"] is False
+    assert _state(hass, entry, "forecast_house_energy_today")[0].state not in ("unknown", "unavailable")
     assert _state(hass, entry, "inverter_firmware")[0].state == "01000.165"
     assert _state(hass, entry, "bms_firmware")[0].state == "V1.55"
     assert _state(hass, entry, "ems_firmware")[0].state == "V0.11.50F"

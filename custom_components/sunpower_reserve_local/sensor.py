@@ -70,6 +70,7 @@ class SunPowerReserveSensor(CoordinatorEntity[SunPowerReserveCoordinator], Senso
     """A numeric value read or derived from the inverter."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset({"hourly", "check_23h", "profile_days", "solar_forecast"})
 
     def __init__(self, coordinator, entry, key, unit, device_class, state_class,
                  enabled, precision, diagnostic=False) -> None:
@@ -89,6 +90,12 @@ class SunPowerReserveSensor(CoordinatorEntity[SunPowerReserveCoordinator], Senso
     @property
     def native_value(self) -> float | None:
         return self.coordinator.data.get(self._key)
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        if self._key == "forecast_soc_midnight":
+            return self.coordinator.forecast_attributes or None
+        return None
 
 
 class SunPowerReserveStateSensor(

@@ -27,9 +27,11 @@
           "pv_energy_offset": "Offset energia FV (kWh)",
           "house_energy_offset": "Offset energia casa (kWh)",
           "battery_backup_reserve": "Riserva backup (% di carica)",
-          "battery_usable_capacity": "Capacità utilizzabile batteria (kWh)"
+          "battery_usable_capacity": "Capacità utilizzabile batteria (kWh)",
+          "solar_forecast_today": "Sensore previsione solare, oggi (opzionale)",
+          "solar_forecast_tomorrow": "Sensore previsione solare, domani (opzionale)"
         },
-        "description": "Gli offset si sommano ai totali di energia FV e casa, ad esempio per allinearli a un'altra fonte. I contatori per periodo non cambiano."
+        "description": "Gli offset si sommano ai totali di energia FV e casa, ad esempio per allinearli a un'altra fonte. I contatori per periodo non cambiano. Facoltativo: scegli i sensori Solcast \"previsione oggi/domani\" (con detailedHourly) per usare la previsione solare; senza, la previsione assume produzione nulla."
       }
     }
   },
@@ -263,6 +265,21 @@
       },
       "battery_time_to_full": {
         "name": "Tempo alla carica completa"
+      },
+      "forecast_soc_midnight": {
+        "name": "Carica prevista a mezzanotte"
+      },
+      "forecast_reserve_time": {
+        "name": "Previsione: batteria alla riserva"
+      },
+      "forecast_full_time": {
+        "name": "Previsione: batteria piena"
+      },
+      "forecast_house_energy_today": {
+        "name": "Consumo casa previsto oggi"
+      },
+      "forecast_pv_energy_today": {
+        "name": "Produzione FV prevista oggi"
       }
     }
   }

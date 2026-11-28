@@ -48,6 +48,7 @@ poi inserisci l'IP dell'inverter (`<IP-inverter>`, porta 502, unità 85).
 | Offset energia casa (kWh) | 0 | Si somma al totale stimato dell'energia consumata |
 | Capacità utilizzabile batteria (kWh) | 9,576 | Usata per l'energia immagazzinata e per le stime di tempo della batteria |
 | Riserva backup (% di carica) | 10 | Parte di carica tenuta per la linea di backup in caso di blackout: non si può scaricare, quindi è esclusa dall'energia utilizzabile e dall'autonomia |
+| Sensori previsione solare (facoltativi) | – | Sensori Solcast "previsione oggi" e "previsione domani"; senza, la previsione assume produzione nulla |
 
 Gli offset non influiscono sui contatori giornalieri, settimanali, mensili e annuali.
 
@@ -71,6 +72,7 @@ Segni: potenza di rete negativa = immissione; potenza e corrente della batteria 
 - **Energia FV e consumata sono stime.** L'inverter non ha un registro leggibile per queste due, quindi vengono integrate dalla potenza a ogni lettura. I totali di rete e batteria arrivano direttamente dall'inverter e coincidono con quelli del cloud.
 - **I periodi iniziano a contare dalla prima esecuzione.** Totali e partenze dei periodi vengono salvati e restano dopo i riavvii, ma "oggi", "settimana", "mese" e "anno" sono parziali subito dopo l'installazione.
 - **Alcuni sensori sono vuoti di proposito.** *Autonomia batteria* si basa sull'energia utilizzabile (la riserva backup è esclusa) e sulla potenza di scarica del momento, quindi cambia rapidamente con il carico. Ha un valore solo mentre la batteria si scarica (sopra 20 W), e *tempo alla carica completa* solo mentre si carica. Altrimenti sono sconosciuti.
+- **Previsione (sola lettura).** L'integrazione impara il consumo medio per ora (stesso giorno della settimana se possibile, altrimenti feriale/weekend, partendo dalle statistiche degli ultimi 14 giorni) e simula la carica della batteria per le prossime 24 h, mai sotto la riserva backup. Il sensore di mezzanotte riporta nei suoi attributi la curva oraria e la verifica giornaliera (carica prevista e reale alle 23:00). È una stima: i carichi improvvisi (forno, ricarica auto) non sono prevedibili e la precisione cresce con i giorni di storico.
 - **Il controllo della batteria non è disponibile in locale.** Per il programma di carica e il limite di esportazione usa l'integrazione cloud.
 
 ## Risoluzione problemi

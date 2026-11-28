@@ -27,9 +27,11 @@
           "pv_energy_offset": "PV energy offset (kWh)",
           "house_energy_offset": "House energy offset (kWh)",
           "battery_backup_reserve": "Backup reserve (% of charge)",
-          "battery_usable_capacity": "Battery usable capacity (kWh)"
+          "battery_usable_capacity": "Battery usable capacity (kWh)",
+          "solar_forecast_today": "Solar forecast sensor, today (optional)",
+          "solar_forecast_tomorrow": "Solar forecast sensor, tomorrow (optional)"
         },
-        "description": "Offsets are added to the integrated PV and house energy totals, e.g. to match the totals of another source. Period counters are not affected."
+        "description": "Offsets are added to the integrated PV and house energy totals, e.g. to match the totals of another source. Period counters are not affected. Optionally pick the Solcast \"forecast today/tomorrow\" sensors (with detailedHourly) to use the solar forecast; without them the forecast assumes no production."
       }
     }
   },
@@ -263,6 +265,21 @@
       },
       "battery_time_to_full": {
         "name": "Battery time to full"
+      },
+      "forecast_soc_midnight": {
+        "name": "Forecast charge at midnight"
+      },
+      "forecast_reserve_time": {
+        "name": "Forecast battery reserve reached"
+      },
+      "forecast_full_time": {
+        "name": "Forecast battery full"
+      },
+      "forecast_house_energy_today": {
+        "name": "Forecast house consumption today"
+      },
+      "forecast_pv_energy_today": {
+        "name": "Forecast PV production today"
       }
     }
   }
