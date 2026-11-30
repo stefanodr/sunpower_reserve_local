@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.1 – 2026-11-30
+
+### English
+- Battery autonomy ("time to empty") and "time to full" now use the average power of the last 20 minutes instead of the instantaneous value, so the sensors no longer jump between a few hours and over 100 h when the load changes quickly (e.g. with variable sun).
+- Both estimates are capped at 48 h, beyond which they have no practical meaning.
+- Still strictly read-only.
+
+### Italiano
+- L'autonomia della batteria ("tempo allo svuotamento") e il "tempo alla ricarica completa" usano ora la potenza media degli ultimi 20 minuti invece del valore istantaneo: i sensori non saltano più da poche ore a oltre 100 h quando i carichi cambiano in fretta (ad esempio con sole variabile).
+- Entrambe le stime hanno un tetto di 48 h, oltre il quale non hanno significato pratico.
+- Sempre rigorosamente in sola lettura.
+
 ## 0.5.0 – 2026-11-28
 
 ### English

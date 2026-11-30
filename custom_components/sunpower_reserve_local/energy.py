@@ -21,6 +21,8 @@ PERIOD_SOURCES: dict[str, tuple[str, ...]] = {
 DEFAULT_USABLE_CAPACITY = 9.576  # kWh
 DEFAULT_BACKUP_RESERVE = 10  # % of charge reserved for the backup line
 IDLE_THRESHOLD_W = 20
+AVERAGE_WINDOW_S = 20 * 60  # battery times use the average power of the last 20 min
+MAX_TIME_H = 48.0  # longer estimates have no practical meaning
 
 
 def period_key(period: str, now: datetime) -> str:
@@ -65,6 +67,8 @@ class EnergyAccumulator:
         self.usable_capacity: float = DEFAULT_USABLE_CAPACITY
         self.backup_reserve: float = DEFAULT_BACKUP_RESERVE
         self._last: dict[str, tuple[float, float]] = {}
+        # recent discharge / charge samples (monotonic time, power W) for smoothing
+        self._recent: dict[str, list[tuple[float, float]]] = {"discharge": [], "charge": []}
 
     def to_dict(self) -> dict[str, Any]:
         """State to persist."""
@@ -116,9 +120,16 @@ class EnergyAccumulator:
                     self.baselines[key] = base
                 data[key] = round(value - base["start"], 3)
 
-        self._ratios_and_times(data)
+        self._ratios_and_times(data, mono)
 
-    def _ratios_and_times(self, data: dict[str, Any]) -> None:
+    def _average_power(self, kind: str, mono: float, power: float) -> float:
+        """Mean power of the last 20 min of samples going the same way."""
+        samples = [x for x in self._recent[kind] if mono - x[0] <= AVERAGE_WINDOW_S]
+        samples.append((mono, power))
+        self._recent[kind] = samples
+        return sum(w for _, w in samples) / len(samples)
+
+    def _ratios_and_times(self, data: dict[str, Any], mono: float = 0.0) -> None:
         """Self-consumption / self-sufficiency of today and battery time left."""
         pv, exp = data.get("pv_energy_daily"), data.get("grid_energy_export_daily")
         imp, house = data.get("grid_energy_import_daily"), data.get("house_energy_daily")
@@ -137,8 +148,11 @@ class EnergyAccumulator:
         empty = full = None
         if power is not None and stored is not None and usable is not None:
             if power > IDLE_THRESHOLD_W:
-                empty = round(usable / (power / 1000), 1)
+                avg = self._average_power("discharge", mono, power)
+                empty = round(min(usable / (avg / 1000), MAX_TIME_H), 1)
             elif power < -IDLE_THRESHOLD_W:
-                full = round(max(self.usable_capacity - stored, 0) / (-power / 1000), 1)
+                avg = self._average_power("charge", mono, -power)
+                remaining = max(self.usable_capacity - stored, 0)
+                full = round(min(remaining / (avg / 1000), MAX_TIME_H), 1)
         data["battery_time_to_empty"] = empty
         data["battery_time_to_full"] = full

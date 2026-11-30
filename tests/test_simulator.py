@@ -206,3 +206,19 @@ def test_energy():
 test_energy()
 asyncio.run(main())
 print("ALL TESTS PASSED")
+
+
+def test_battery_times_are_smoothed_and_capped():
+    from datetime import datetime
+    d0 = {"battery_soc": 50.0, "battery_stored_energy": 4.788}
+    acc = energy.EnergyAccumulator(45)
+    # a burst of heavy discharge followed by a tiny one: the estimate must not explode
+    for i, w in enumerate((2000.0, 2000.0, 2000.0, 30.0)):
+        d = dict(d0, battery_power=w)
+        acc.update(d, datetime(2026, 11, 30, 14, 0, i * 15), i * 15.0)
+    assert d["battery_time_to_empty"] == round(0.4 * 9.576 / ((2000 * 3 + 30) / 4 / 1000), 1)
+    assert d["battery_time_to_empty"] < 5  # instantaneous value would be ~128 h
+    # old samples (> 20 min) are forgotten
+    d = dict(d0, battery_power=30.0)
+    acc.update(d, datetime(2026, 11, 30, 14, 40, 0), 2400.0)
+    assert d["battery_time_to_empty"] == 48.0  # capped (3.83 / 0.03 = 127 h)
